@@ -1,7 +1,7 @@
 # on any interaction with app by the user the python script reruns from top to bottom and then executing the block of code under it.
 import streamlit as st
 from main_tools import chatbot, retrieve_threads
-from langchain_core.messages import HumanMessage, AIMessageChunk
+from langchain_core.messages import HumanMessage, AIMessageChunk, AIMessage
 import uuid
 
 
@@ -75,11 +75,10 @@ for thread_id in st.session_state["chat_threads"][::-1]:
 
         temp = []
         for message in messages:
-            if isinstance(message,HumanMessage):
-                temp.append({"role" : "user","content" :message.content})
-            else:
-                role = "assistant"
-                temp.append({"role" : "assistant", "content" : message.content[0]["text"]}) 
+            if isinstance(message, HumanMessage):
+                temp.append({"role" : "user", "content" :message.content})
+            elif message.content and isinstance(message, AIMessage):# messages could contain ToolMessage and also AiMessage(content=[])
+                temp.append({"role" : "assistant", "content" : message.content[0]["text"]})  # type: ignore
 
         st.session_state["message_history"] = temp
 
@@ -115,6 +114,6 @@ if user_input:
 
     with st.chat_message("assistant"):
         response = st.write_stream(generate()) # write_stream - it accepts generator obj but it will yield everything the generator obj gives. 
-        # But we need only text so we need to pass a generator obj. which used chatbot.stream() genrator obj to yield only the text.
+        # But we need only text so we need to pass a generator obj. which used chatbot.stream() generator obj to yield only the text.
 
     st.session_state["message_history"].append({"role" : "assistant", "content" : response})
