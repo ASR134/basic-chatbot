@@ -133,19 +133,19 @@ def retrieve_threads():
 # print(response)
 
 
-response = chatbot.stream(
-    {
-        "messages" : [HumanMessage(content="what is the current weather of delhi?")],
-    },
-    config = {
-        "configurable" : {
-            "thread_id" : "1",
-        },
-    },
-    stream_mode="messages",
-)
+# response = chatbot.stream(
+#     {
+#         "messages" : [HumanMessage(content="what is the current weather of delhi?")],
+#     },
+#     config = {
+#         "configurable" : {
+#             "thread_id" : "1",
+#         },
+#     },
+#     stream_mode="messages",
+# )
 
-for chunk, metadata in response:
-    if (chunk.content and isinstance(chunk,AIMessageChunk)): # type: ignore
-    # if isinstance(chunk,AIMessageChunk):
-        print(chunk.content[0]["text"]) # type: ignore
+# for chunk, metadata in response:
+#     if (chunk.content and isinstance(chunk,AIMessageChunk)): # type: ignore
+#     # if isinstance(chunk,AIMessageChunk):
+#         print(chunk.content[0]["text"]) # type: ignore
