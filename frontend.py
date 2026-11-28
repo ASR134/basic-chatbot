@@ -1,7 +1,7 @@
 # on any interaction with app by the user the python script reruns from top to bottom and then executing the block of code under it.
 import streamlit as st
-from main_db import chatbot, retrieve_threads
-from langchain_core.messages import HumanMessage
+from main_tools import chatbot, retrieve_threads
+from langchain_core.messages import HumanMessage, AIMessageChunk
 import uuid
 
 
@@ -30,7 +30,8 @@ def generate(): # generator - special type of iterator. used here for streaming
         config=CONFIG, # type: ignore
         stream_mode="messages", # this is for llm tokens. it streams llm tokens.
     ):
-        if  chunk.content: # type: ignore
+        if  chunk.content and isinstance(chunk, AIMessageChunk): # type: ignore # coz if llm calls tool then -> AIMessage([],additional_kwargs...). basically chunk.content = []. 
+            # Although stream mode = "messages", so we should get LLM tokens i.e. ai message but here we also get ToolMessage. so to avoid it we used this.
             yield chunk.content[0]["text"] # type: ignore
 
 
@@ -113,7 +114,7 @@ if user_input:
 
 
     with st.chat_message("assistant"):
-        response = st.write_stream(generate()) # write_stream it accepts genrator obj but it will yield everything the generator obj gives. But we need only text so we need to pass a generator obj.
-        # which used chatbot.stream() genrator obj to yield only the text.
+        response = st.write_stream(generate()) # write_stream - it accepts generator obj but it will yield everything the generator obj gives. 
+        # But we need only text so we need to pass a generator obj. which used chatbot.stream() genrator obj to yield only the text.
 
     st.session_state["message_history"].append({"role" : "assistant", "content" : response})
